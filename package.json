@@ -1,0 +1,19 @@
+{
+  "name": "shop-order-app",
+  "version": "1.0.0",
+  "description": "Order management web and worker app for AWS Elastic Beanstalk, RDS PostgreSQL, and SQS",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.700.0",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

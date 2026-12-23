@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shop Orders</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SO</div>
+          <div>
+            <h1 class="app-title">Shop Orders</h1>
+            <p class="app-subtitle">Create orders and track background queue processing live.</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <span id="sync-status" class="sync-pill" role="status" aria-live="polite">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-text">Auto-refresh on</span>
+          </span>
+          <button
+            id="theme-toggle"
+            class="btn btn-secondary btn-icon"
+            type="button"
+            aria-label="Toggle color theme"
+            aria-pressed="false"
+          >
+            <span id="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Dark</span>
+          </button>
+          <button id="refresh-btn" class="btn btn-secondary" type="button">
+            Refresh
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container page-content">
+      <section class="summary-grid" aria-label="Order summary">
+        <article class="stat-card">
+          <div class="stat-label">Total orders</div>
+          <div id="stat-total" class="stat-value tabular">0</div>
+          <div class="stat-hint">All orders received</div>
+        </article>
+
+        <article class="stat-card stat-pending">
+          <div class="stat-label">Pending</div>
+          <div id="stat-pending" class="stat-value tabular">0</div>
+          <div class="stat-hint">Waiting for worker</div>
+        </article>
+
+        <article class="stat-card stat-processed">
+          <div class="stat-label">Processed</div>
+          <div id="stat-processed" class="stat-value tabular">0</div>
+          <div class="stat-hint">Completed via SQS</div>
+        </article>
+      </section>
+
+      <div class="main-grid">
+        <section class="card" aria-labelledby="add-order-heading">
+          <div class="card-header">
+            <h2 id="add-order-heading" class="card-title">Add an order</h2>
+            <p class="card-desc">Saved as pending and sent to the queue immediately.</p>
+          </div>
+
+          <form id="order-form" novalidate>
+            <div class="field">
+              <label for="customerName">Customer name</label>
+              <input
+                id="customerName"
+                name="customerName"
+                type="text"
+                autocomplete="name"
+                placeholder="e.g. Asha Verma"
+                required
+                maxlength="100"
+                aria-describedby="customerName-error"
+              />
+              <p id="customerName-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="itemName">Item name</label>
+              <input
+                id="itemName"
+                name="itemName"
+                type="text"
+                placeholder="e.g. Wireless Mouse"
+                required
+                maxlength="120"
+                aria-describedby="itemName-error"
+              />
+              <p id="itemName-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input
+                id="quantity"
+                name="quantity"
+                type="number"
+                inputmode="numeric"
+                placeholder="1"
+                min="1"
+                max="10000"
+                step="1"
+                required
+                aria-describedby="quantity-error"
+              />
+              <p id="quantity-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <div class="form-actions">
+              <button id="submit-btn" class="btn btn-primary btn-block" type="submit">
+                Place order
+              </button>
+              <span id="form-error-count" class="error-summary" role="status" aria-live="polite"></span>
+            </div>
+
+            <div id="form-banner" class="banner" role="status" aria-live="polite" hidden></div>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="orders-heading">
+          <div class="orders-toolbar">
+            <div>
+              <h2 id="orders-heading" class="card-title">Orders</h2>
+              <p id="order-count" class="card-desc tabular">Loading orders…</p>
+            </div>
+
+            <div class="filters">
+              <label class="sr-only" for="search-input">Search orders</label>
+              <input
+                id="search-input"
+                class="filter-input"
+                type="search"
+                placeholder="Search ID, customer, or item…"
+                autocomplete="off"
+                spellcheck="false"
+              />
+
+              <label class="sr-only" for="status-filter">Filter by status</label>
+              <select id="status-filter" class="filter-select">
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processed">Processed</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="orders-banner" class="banner banner-error" role="alert" hidden></div>
+
+          <div class="table-wrap">
+            <table class="orders-table" aria-describedby="orders-heading">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-id">ID</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Item</th>
+                  <th scope="col" class="col-qty">Qty</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Created</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody">
+                <tr>
+                  <td colspan="6" class="state-cell">
+                    <div class="state-box">
+                      <span class="spinner" aria-hidden="true"></span>
+                      <span>Loading orders…</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
